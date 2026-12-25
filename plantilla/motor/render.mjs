@@ -1,0 +1,22 @@
+// node motor/render.mjs fotos "A:0.5,A:2,B:1.2,120" [salida.jpg] [columnas]   → hoja con esos momentos (frase:segundos, o número de fotograma)
+// node motor/render.mjs video salida.mp4 [desde hasta]                         → vídeo mudo (fotogramas). N=4 pestañas a la vez
+import puppeteer from 'puppeteer-core';import http from 'http';import fs from 'fs';import path from 'path';import os from 'os';import {spawn,spawnSync,execSync} from 'child_process';import {fileURLToPath} from 'url';
+const RAIZ=path.dirname(path.dirname(fileURLToPath(import.meta.url))),mime={'.js':'text/javascript','.html':'text/html','.ttf':'font/ttf','.png':'image/png','.jpg':'image/jpeg','.json':'application/json'};
+const FF=(()=>{try{return execSync('command -v ffmpeg',{shell:'/bin/sh'}).toString().trim()}catch{return os.homedir()+'/.local/bin/ffmpeg'}})();
+const CH=[process.env.CHROME,'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome','/Applications/Chromium.app/Contents/MacOS/Chromium','/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge','/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'].find(x=>x&&fs.existsSync(x));if(!CH){console.error('No encuentro Chrome. Pon su ruta en CHROME=…');process.exit(1)}
+const srv=http.createServer((q,r)=>{const f=path.join(RAIZ,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(RAIZ)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':mime[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(0,'127.0.0.1');
+await new Promise(r=>srv.on('listening',r));const TI=JSON.parse(fs.readFileSync(RAIZ+'/trabajo/tiempos.json')),[,,modo,a1,a2,a3]=process.argv;
+const br=await puppeteer.launch({executablePath:CH,headless:true,args:['--use-angle=metal','--enable-gpu','--ignore-gpu-blocklist','--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows'],protocolTimeout:120000});
+const dicho=new Set();
+async function pagina(){const p=await br.newPage();await p.setViewport({width:1920,height:1080});p.on('console',m=>{const t=m.text();if(!/GPU stall|GL Driver|404/.test(t)&&!dicho.has(t)){dicho.add(t);console.log('[página]',t.slice(0,900))}});p.on('pageerror',e=>{console.log('[error]',e.message,e.stack?.slice(0,700));br.close().finally(()=>process.exit(1))});
+ await p.goto(`http://127.0.0.1:${srv.address().port}/motor/index.html`);await p.waitForFunction('window.listo===true',{timeout:60000});return p}
+const foto=(p,g,s=1,q=.95)=>p.evaluate((g,s,q)=>window.captura(g,s,q),g,s,q).then(b=>Buffer.from(b,'base64'));
+try{
+ if(modo==='fotos'){const p=await pagina(),sal=a2||RAIZ+'/trabajo/hojas/fotos.jpg',d=fs.mkdtempSync(os.tmpdir()+'/fotos-');let i=0;
+  for(const x of a1.split(',')){const[l,s]=x.includes(':')?x.split(':'):[null,x],g=l?TI.escenas.find(e=>e.id===l).f0+Math.round(+s*TI.fps):+x;fs.writeFileSync(`${d}/${String(i++).padStart(4,'0')}.jpg`,await foto(p,g,.5))}
+  const c=Math.min(+(a3||3),i);fs.mkdirSync(path.dirname(path.resolve(sal)),{recursive:true});spawnSync(FF,['-y','-v','error','-i',d+'/%04d.jpg','-vf',`tile=${c}x${Math.ceil(i/c)}:padding=4`,'-frames:v','1','-update','1',sal],{stdio:'inherit'});console.log('→',sal)}
+ else{const p0=await pagina(),D=await p0.evaluate('window.DUR'),A=+(a2||0),B=+(a3||D),N=B-A,K=+(process.env.N||4),T0=Date.now(),ps=[p0,...await Promise.all(Array.from({length:K-1},pagina))];
+  const ff=spawn(FF,['-y','-loglevel','error','-f','image2pipe','-framerate',String(TI.fps),'-c:v','mjpeg','-i','-','-vf','scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p','-c:v','libx264','-preset','fast','-crf','15','-maxrate','40M','-bufsize','80M','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',a1],{stdio:['pipe','inherit','inherit']});
+  const buf=new Map();let sig=0,esc=0;const suelta=async()=>{while(buf.has(esc)){const b=buf.get(esc);buf.delete(esc);esc++;if(!ff.stdin.write(b))await new Promise(r=>ff.stdin.once('drain',r))}};let q=Promise.resolve();
+  await Promise.all(ps.map(async p=>{while(sig<N){const i=sig++;buf.set(i,await foto(p,A+i,1,.96));q=q.then(suelta);if(i%100===0)console.log(i,'/',N,((Date.now()-T0)/1000).toFixed(0)+' s')}}));await q;ff.stdin.end();await new Promise(r=>ff.on('close',r));console.log('hecho en',((Date.now()-T0)/1000).toFixed(0)+' s →',a1)}
+}finally{await br.close();srv.close()}

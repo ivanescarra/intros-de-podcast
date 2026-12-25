@@ -1,0 +1,17 @@
+// Láminas con sombreador propio: persiana, velocidad, telón, agua. Todas devuelven color premultiplicado.
+import {lamina,T} from './motor.js';
+const V=(x)=>({value:x});
+// persiana metálica; b = altura (0-1) del borde inferior medido desde arriba: 0 abierta, 1 cerrada
+export const persiana=(w,h)=>lamina(`uniform float b,luz;void main(){float y=1.-vUv.y;if(y>b)discard;float q=(b-y)*24.;float f=fract(q);float s=.42+.5*sin(f*3.14159)*smoothstep(0.,.18,f)*smoothstep(1.,.75,f);float bar=smoothstep(.030,.026,b-y);vec3 c=mix(vec3(.50,.52,.60)*s,vec3(.20,.21,.26)*(.7+.6*smoothstep(.0,.014,b-y)),bar);
+ float g=vn(vUv*vec2(900.,40.))*.06+fbm(vUv*vec2(5.,3.))*.22;c*=(.80+g)*luz;c*=mix(.62,1.12,smoothstep(1.,0.,abs(vUv.x-.45)*1.6));gl_FragColor=vec4(c,1.);}`,{b:V(0),luz:V(1)},w,h);
+// líneas de velocidad que salen de un punto de fuga
+export const velocidad=(w,h)=>lamina(`uniform float d,op,cur;uniform vec2 f;void main(){vec2 p=(vP.xy/vP.w-f)*vec2(1.7778,1.);float r=length(p);p=mat2(cos(cur*r),-sin(cur*r),sin(cur*r),cos(cur*r))*p;float a=atan(p.y,p.x);vec3 c=vec3(0.);float al=0.;
+ for(int i=0;i<4;i++){float fi=float(i),n=70.+fi*38.;float k=floor((a/6.28318+.5)*n);float h=h21(vec2(k,fi*7.+3.));float u=fract((a/6.28318+.5)*n);float an=smoothstep(.5,.5-(.18+.30*h),abs(u-.5));float z=fract(log(r+.02)*(.55+.25*h)-d*(.8+.6*h)+h*9.);float l=smoothstep(0.,.35,z)*smoothstep(1.,.62,z);float on=step(.45,h21(vec2(k*1.7,fi)));vec3 t=h<.18?vec3(1.,.93,.85):h<.52?vec3(1.,.13,.20):h<.86?vec3(.36,.30,1.):vec3(1.,.62,.15);float q=an*l*on*smoothstep(.10,.55,r);c+=t*q*.62;al+=q*.5;}
+ gl_FragColor=vec4(c*op,clamp(al,0.,1.)*op);}`,{d:V(0),op:V(0),cur:V(0),f:V(new T.Vector2(0,0))},w,h);
+// telón de teatro; c = 0 abierto, 1 cerrado
+export const telon=(w,h)=>lamina(`uniform float c,t,luz;uniform vec3 foco;void main(){float x=vUv.x<.5?vUv.x:1.-vUv.x;float an=c*.515;float bd=an+.012*sin(vUv.y*9.+t*3.)*(1.-c*.7)+.02*(1.-vUv.y)*(1.-c);if(x>bd)discard;float u=x/max(an,.02);float q=u*mix(9.,15.,c)+.35*sin(vUv.y*4.+u*6.+t*1.6)*(.5+.5*(1.-vUv.y))+(vUv.x<.5?0.:.37);float s=clamp(.5+.5*cos(q*6.2832),.0001,1.);float l=pow(s,1.4)*.85+.15;l*=.86+.14*sin(q*12.566+1.);vec3 k=mix(vec3(.10,.0,.02),vec3(.86,.055,.10),l);k+=vec3(1.,.35,.3)*pow(s,14.)*.18;k*=.82+.18*vn(vUv*vec2(1400.,800.));
+ vec2 z=vP.xy/vP.w*.5+.5;float d=length((z-foco.xy)*vec2(1.7778,1.));k*=mix(.30,1.45,smoothstep(foco.z,foco.z*.35,d));k*=mix(.35,1.,smoothstep(0.,.05,bd-x));gl_FragColor=vec4(k*luz,1.);}`,{c:V(0),t:V(0),luz:V(1),foco:V(new T.Vector3(.5,.6,.6))},w,h);
+// agua; n = nivel (0-1 de la lámina), den = opacidad
+export const agua=(w,h)=>lamina(`uniform float n,t,den,luz,olas;float ca(vec2 p){float s=0.;mat2 m=mat2(1.6,1.2,-1.2,1.6);for(int i=0;i<3;i++){p=m*p*.62+vec2(t*.22,-t*.17)*float(i+1);vec2 q=vec2(vn(p+t*.25),vn(p+7.3-t*.2));float r=vn(p+q*1.7);s+=1.-abs(r*2.-1.);}return pow(s/3.,5.);}
+ void main(){float x=vUv.x;float sup=n+olas*(.012*sin(x*17.+t*3.1)+.008*sin(x*31.-t*4.3)+.005*sin(x*59.+t*6.));float d=sup-vUv.y;if(d<0.)discard;float pr=smoothstep(0.,.75,d);vec3 k=mix(vec3(.10,.55,.80),vec3(.012,.10,.32),pr);float c=ca(vUv*vec2(9.,5.4));k+=vec3(.50,.95,1.)*c*(1.1-.8*pr);float ra=pow(vn(vec2((x+.25*vUv.y)*11.+t*.25,2.)),3.)*(1.-pr);k+=vec3(.25,.55,.65)*ra*.7;
+ float es=smoothstep(.016,.0,d);k=mix(k,vec3(.80,.97,1.),es*.85);k+=vec3(.5,.8,.9)*smoothstep(.05,.0,abs(d-.02))*.18;float a=clamp(den+es*.4,0.,1.);gl_FragColor=vec4(k*luz*a,a);}`,{n:V(0),t:V(0),den:V(.8),luz:V(1),olas:V(1)},w,h);

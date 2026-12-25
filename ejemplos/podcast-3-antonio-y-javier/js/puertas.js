@@ -1,0 +1,21 @@
+// Mundo aparte: dos puertas en un pasillo oscuro. Se enciende una por cada «compra» y caen dos carteles de SE ALQUILA.
+import {T,ren,cam as camP,nuevoRT,tono,lienzo,W,H,cl,sm,ss,exO,rnd,pulso,atras} from './motor.js';
+const E=new T.Scene();E.background=new T.Color(0x05030c);E.fog=new T.Fog(0x05030c,9,20);const cam=new T.PerspectiveCamera(30,W/H,.1,60);
+const M=(c,r=.7,m=0)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});const caja=(w,h,d,m,x,y,z,p=E)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);b.castShadow=b.receiveShadow=true;p.add(b);return b};
+const muro=M(0x4b3a9c,.92),suelo=M(0x1a1526,.35),blanco=M(0xf1e8da,.5),marco=M(0xe3d7c6,.55),oro=M(0xd9a55a,.3,.9),negro=M(0x050308,1);
+caja(16,6,.3,muro,0,3,-.15);caja(16,.2,10,suelo,0,-.1,4);caja(16,.22,.06,marco,0,.11,.03);
+const luz=[],hojas=[],carteles=[];
+const textoC=(t,w,h,fs,bg,fg)=>{const c=lienzo(w,h,g=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=fg;g.lineWidth=h*.035;g.strokeRect(h*.07,h*.07,w-h*.14,h-h*.14);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';fs.forEach(([s,f,y])=>{g.font=f;g.fillText(s,w/2,h*y)})});const t2=new T.CanvasTexture(c);t2.colorSpace=T.SRGBColorSpace;t2.anisotropy=8;return t2};
+[-1.75,1.75].forEach((x,k)=>{const g=new T.Group();g.position.x=x;E.add(g);caja(1.5,2.62,.12,marco,0,1.31,.05,g);caja(1.24,2.44,.02,negro,0,1.23,.112,g);const h=new T.Group();h.position.set(-.6,0,.13);g.add(h);hojas.push(h);caja(1.2,2.4,.07,blanco,.6,1.21,0,h);
+ for(const[a,b,w,z]of[[.34,1.72,.36,.86],[.86,1.72,.36,.86],[.34,.62,.36,.80],[.86,.62,.36,.80]]){caja(w+.05,z+.05,.02,marco,a,b,.036,h);caja(w-.05,z-.05,.03,blanco,a,b,.040,h)}
+ const s=new T.Mesh(new T.SphereGeometry(.045,24,16),oro);s.position.set(1.08,1.16,.10);s.castShadow=true;h.add(s);const pl=new T.Mesh(new T.PlaneGeometry(.30,.17),new T.MeshStandardMaterial({map:textoC('',300,170,[[k?'1.º B':'1.º A',"700 92px 'Bodoni 72'",.54]],'#d9a55a','#1b1208'),roughness:.4,metalness:.4}));pl.position.set(.6,2.02,.075);h.add(pl);
+ // aplique y foco
+ caja(.34,.09,.16,oro,0,2.95,.10,g);const bo=new T.Mesh(new T.BoxGeometry(.28,.03,.12),new T.MeshBasicMaterial({color:0xffd9a0}));bo.position.set(0,2.89,.10);g.add(bo);const L=new T.SpotLight(0xffb865,0,9,.62,.75,1.4);L.position.set(x,4.3,1.9);L.target.position.set(x,1.0,.1);L.castShadow=true;L.shadow.mapSize.set(2048,2048);L.shadow.radius=6;L.shadow.bias=-.0004;E.add(L,L.target);const P=new T.PointLight(0xffc27a,0,3.4,1.6);P.position.set(x,2.72,.42);E.add(P);luz.push({L,P,bo});
+ const c=new T.Group();c.position.set(x,2.62,.50);E.add(c);const cu=M(0xcfc4b4,.8);const u=caja(.012,.62,.012,cu,-.42,-.31,0,c),v=caja(.012,.62,.012,cu,.42,-.31,0,c);const ta=new T.Mesh(new T.BoxGeometry(1.16,.62,.035),[0,0,0,0,1,0].map(i=>i?new T.MeshStandardMaterial({map:textoC('',1160,620,[['SE','90px HelveticaNeue-CondensedBlack',.24],['ALQUILA','250px HelveticaNeue-CondensedBlack',.60]],'#d8202f','#fff6ea'),roughness:.55}):M(0xa01522,.6)));ta.position.y=-.92;ta.castShadow=true;c.add(ta);carteles.push(c)});
+E.add(new T.HemisphereLight(0x4a38c8,0x0a0612,.35));const contra=new T.PointLight(0x4a30ff,5.5,14,1.5);contra.position.set(0,1.6,3.2);E.add(contra);
+const rt=nuevoRT(W,H,false,true);rt.samples=4;const sal=nuevoRT(W,H);
+// t local de la escena; on = instantes de luz de cada puerta; ca = instante de cada cartel
+export function puertas(t,{on,ca,z=0}){luz.forEach((l,k)=>{const u=t-on[k];let i=u<0?0:sm(u/.10);if(u>0&&u<.30)i*=.45+.55*(Math.sin(u*70)>-.2?1:0);l.L.intensity=30*i;l.P.intensity=.75*i;l.bo.material.color.setRGB(.06+3*i,.04+2.1*i,.03+1.1*i)});
+ carteles.forEach((c,k)=>{const u=t-ca[k];if(u<0){c.visible=false;return}c.visible=true;const e=u<.20?Math.pow(u/.20,2):1;c.position.y=2.62+3.0*(1-e);const w=u<.20?0:u-.20;c.rotation.z=.17*(k?-1:1)*Math.exp(-w*1.7)*Math.sin(w*8.5);c.rotation.x=.20*Math.exp(-w*2)*Math.cos(w*6.8)*(u<.2?0:1);c.children[2].rotation.z=.04*Math.sin(w*9)*Math.exp(-w*2)});
+ const a=ss(t,0,3);cam.position.set(-3.1+3.6*a,1.42+.12*a,8.1-.35*a-z);cam.lookAt(-.55+.75*a,1.50,0);cam.rotation.z=.004*Math.sin(t);cam.updateMatrixWorld();
+ ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.setRenderTarget(rt);ren.setClearColor(0x05030c,1);ren.clear();ren.render(E,cam);tono.u.t.value=rt.texture;tono.u.e.value=.95;tono.a(sal);return sal}
