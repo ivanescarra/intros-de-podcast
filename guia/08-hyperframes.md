@@ -33,7 +33,9 @@ Salen `A1_pared.jpg` (la sala vacía) y `A1_gente.webm` (la persona y el micro, 
 
 El `.webm` está comprobado: sale con su transparencia. El montaje completo en HyperFrames con estas capas **no lo hemos renderizado**; revísalo con más cuidado.
 
-## C. El estilo anterior, hecho entero en HyperFrames
+## C. El estilo anterior, hecho entero en HyperFrames (solo como plan B)
+
+**No lo mezcles con el estilo de las referencias ni partas de él.** Está aquí por si un episodio no permite hacer el plató.
 
 `ejemplos/hyperframes-octubre/` es la cadena con la que se hicieron las primeras intros (John Prime v5, aprobada, y Moar v2): textos palabra a palabra, zoom a la cara, animaciones a pantalla completa y **solo tres palabras** detrás de la persona. Se renderiza dos veces, todo y solo la capa de detrás (`--variables '{"capa":"detras"}'` con `--format mov`), y `post_v4.py` las junta con la silueta.
 

@@ -6,7 +6,7 @@ Aquí hay una hoja por intro, un fotograma por segundo, con su tiempo. Sirven pa
 
 ## Cómo analizarlas
 
-1. Descarga la carpeta entera (400 MB): `uvx gdown --folder https://drive.google.com/drive/folders/1hq7ySrxXasS8SA0wx1cSNEZgBL_nOoal -O referencias/videos`. Si falla, pídele a la persona que la baje a mano.
+1. Descarga la carpeta entera (unos 320 MB): `uvx gdown --folder https://drive.google.com/drive/folders/1hq7ySrxXasS8SA0wx1cSNEZgBL_nOoal -O referencias/videos`. Si falla, pídele a la persona que la baje a mano.
 2. Saca fotogramas a 6 por segundo de los trozos que te interesen: `ffmpeg -ss 20 -t 5 -i intro.mp4 -vf "fps=6,scale=640:-2,tile=6x5" -frames:v 1 hoja.jpg`
 3. En cada frase apunta: qué palabra manda, con qué letra, dónde está respecto a la persona, qué hace la luz, qué objeto hay, cómo se pasa a la siguiente.
 4. Mide el ritmo: cada cuánto aparece algo nuevo (0,3-0,8 s) y cuánto aguanta cada texto.
@@ -39,10 +39,6 @@ Aquí hay una hoja por intro, un fotograma por segundo, con su tiempo. Sirven pa
 ## 4 · Podcast #3, Antonio y Javier · 45 s
 
 `hojas/podcast-3-antonio-y-javier.jpg` · v2. La primera del estilo: «en general está bastante bien». Entrada por la O de LOCURA, puertas en 3D con SE ALQUILA, sala que late en rojo.
-
-## 5 · Estilo anterior (HyperFrames)
-
-John Prime v5, **aprobada**. Sirve para ver de dónde venimos y para episodios donde no se pueda hacer el plató.
 
 ## Qué se copia y qué no
 

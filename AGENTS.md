@@ -1,6 +1,6 @@
 # Intros de podcast · «Texto dentro del plató»
 
-Este repositorio te enseña a hacer intros de podcast como las de `referencias/`. Lo escribió otro Claude después de hacer cinco, con las correcciones que le hicieron. Tú tienes el código, el porqué de cada cosa y los fallos ya cometidos.
+Este repositorio te enseña a hacer intros de podcast como las de `referencias/`. Lo escribió otro Claude después de hacer varias, con las correcciones que le hicieron. Tú tienes el código, el porqué de cada cosa y los fallos ya cometidos.
 
 **Empieza por la skill `.claude/skills/intro-podcast/SKILL.md`.** Son los pasos, en orden, con la orden exacta y la guía de cada uno.
 
