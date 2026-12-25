@@ -39,7 +39,7 @@ En una hora de episodio la gente se mueve, así que casi todos los trozos de par
 | `opaco` | La mesa de su borde hacia abajo | Un polígono |
 | `veto` | Rótulos quemados en el vídeo publicado | Rectángulos |
 
-**Los `fijos` son la mitad del truco.** Que el micro también tape el texto es lo que más ayuda a creérselo, y con una sola máscara para todo el plano **no puede temblar**. Dibújalos con calma: amplía el fotograma al 300 % y saca 15-30 puntos por pieza. Mira `ejemplos/john-prime/micros.py`: los siete trozos de un brazo de micro.
+**Los `fijos` son la mitad del truco.** Que el micro también tape el texto es lo que más ayuda a creérselo, y con una sola máscara para todo el plano **no puede temblar**. Dibújalos con calma: `revisar/cuadricula.py A1:30 1400:700:520:380` amplía ese trozo con los píxeles numerados. Saca 15-30 puntos por pieza. Mira `ejemplos/john-prime/micros.py`: los siete trozos de un brazo de micro.
 
 ### 3. Dos fotogramas de prueba, no todo
 
@@ -97,8 +97,8 @@ Enseña el recorte sobre el original, a oscuras, sobre negro y sobre amarillo. *
 - **Nunca le cambies el fondo a nadie.** La persona se queda en su sala de verdad; la máscara solo sirve para meter texto entre ella y su pared. Sustituir el fondo se probó y no gustó nada.
 - **Nada de luz de contorno añadida.** Parece un recorte.
 - **No digas «revisado» si solo has mirado hojas pequeñas.** Nos pasó dos veces. Se mide y se amplía al 200 %.
-- **3 procesos como mucho** con 16 GB de memoria (`NP=3`). Con 8 se llenó la memoria, luego el disco, y el Mac se apagó. Si paras una tanda, cierra también los procesos hijos: `pkill -f p5_mascaras`.
+- **3 procesos como mucho** con 16 GB de memoria (se elige solo). Con 8 se llenó la memoria, luego el disco, y el Mac se apagó. Si paras una tanda, cierra también los procesos hijos: `pkill -f p5_mascaras`.
 
-## Si el ordenador no es un Mac con macOS 14 o posterior
+## Si Apple Vision no está disponible
 
-`herr/recorta` usa Apple Vision. En otro sistema hay que sustituirlo por algo que deje las mismas carpetas: `s/` (persona + lo que hay delante), `p/` (solo personas), en PNG gris con el mismo nombre que el fotograma, y `caras.json` con las cajas. Sirven BiRefNet o RMBG para las máscaras y MediaPipe o YuNet para las caras. El resto no cambia. **Esa variante no la hemos probado.**
+En un Mac Intel el instalador lo comprueba y pone la alternativa que funcione: ver `09-mac-intel.md`. En Windows o Linux habría que sustituir `herr/recorta` por algo que deje las mismas carpetas: `s/` y `p/`, en PNG gris con el mismo nombre que el fotograma (`herr/recorta_onnx.py` ya las hace), y `caras.json` con las cajas de las caras. **Eso no lo hemos probado.**

@@ -17,7 +17,7 @@ Ordenados de más a menos grave. Los cinco primeros son los que nos hicieron rep
 | 11 | Frase-imagen cortada para ganar ritmo | «Cortas demasiado rápido» | — | Entera y con 0,3-0,5 s de aire |
 | 12 | Un golpe tapó una palabra | — | Caía encima de «tú» | Detrás de la palabra, o más bajo |
 | 13 | Contorno blanco alrededor de la ropa negra | — | Filo que deja el iPhone | Paso 4b de `p5` |
-| 14 | El Mac se quedó sin memoria y sin batería | — | 8 procesos y 24 hijos colgados | `NP=3` |
+| 14 | El Mac se quedó sin memoria y sin batería | — | 8 procesos y 24 hijos colgados | 3 procesos con 16 GB (se elige solo) |
 | 15 | Seguí con datos viejos tras un fallo | — | La cadena no se paraba | `&&` entre pasos, y leer lo que imprime cada uno |
 | 16 | Restos de la palabra anterior al empezar una frase | — | Di por bueno un corte porque venía de una versión aprobada | Medir los bordes siempre, venga de donde venga |
 | 17 | Metí la marca de otro podcast en el cierre | Se enfadó, con razón | Copié el molde de una referencia | Solo la marca del podcast que toca. Si no la tienes, pregunta |

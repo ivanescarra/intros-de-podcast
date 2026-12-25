@@ -8,7 +8,7 @@ Para que tu Claude haga intros de podcast como las de Dani Escarrà, Antonio Moa
 
 ## Qué necesitas
 
-- Un Mac con chip M y macOS 14 o posterior, con unos 25 GB libres.
+- Un Mac con macOS 14 (Sonoma) o posterior y unos 25 GB libres. Vale con **chip M** y vale un **Intel** (por ejemplo, un i9 de 2019): el instalador detecta cuál es y se adapta. En Intel hace lo mismo, pero tarda bastante más.
 - [Claude Code](https://claude.com/claude-code), Google Chrome, `ffmpeg` y Node. Si ya usas HyperFrames, casi seguro que lo tienes.
 - El episodio **entero**, con **cámara fija** y algo de **pared libre** al lado de quien habla. Sirve el vídeo ya publicado, a 1080p.
 
@@ -17,7 +17,7 @@ Para que tu Claude haga intros de podcast como las de Dani Escarrà, Antonio Moa
 1. Descarga el repositorio (o el `.zip` que hay en la misma carpeta de Drive) y abre Claude Code dentro de la carpeta.
 2. Pega esto:
 
-> Lee CLAUDE.md, la skill intro-podcast y las guías 03 y 07 enteras. Ejecuta ./instalar.sh y dime si falta algo. Después descarga las intros de la carpeta de referencia, analízalas como dice referencias/LEEME.md y explícame en cinco frases qué tienen en común y cómo están hechas las máscaras. No montes nada todavía.
+> Lee CLAUDE.md, la skill intro-podcast y las guías 03 y 07 enteras, y la 09 si este Mac es Intel. Ejecuta ./instalar.sh y dime si falta algo. Después descarga las intros de la carpeta de referencia, analízalas como dice referencias/LEEME.md y explícame en cinco frases qué tienen en común y cómo están hechas las máscaras. No montes nada todavía.
 
 3. Cuando te conteste bien, la primera prueba:
 
@@ -41,6 +41,7 @@ Las frases (te las propone), la música, y el título y los nombres del rótulo.
 ## Lo que está probado y lo que no
 
 - **Probado:** la plantilla entera, de principio a fin, con tres frases del podcast de Dani (pared blanca), y las máscaras también con el de Antonio Moar (pared azul).
-- **Sin probar:** Mac con chip Intel y Windows (no funciona tal cual), y el montaje completo dentro de HyperFrames con estas máscaras.
+- **Probado a medias:** Mac Intel. El camino que usa (transcripción por procesador y los dos recortes alternativos) está probado de principio a fin, pero forzándolo en un Mac con chip M. En un Intel de verdad todavía no se ha ejecutado.
+- **Sin probar:** el montaje completo dentro de HyperFrames con estas máscaras. En Windows no funciona.
 
 La música de las referencias es comercial y no va incluida. Three.js es MIT e Inter es SIL OFL.

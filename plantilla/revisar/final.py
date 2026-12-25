@@ -4,11 +4,8 @@
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from comun import *
 f = sys.argv[1]; TI = lee_json("tiempos.json"); P = planos(); m = audio(sr=16000, ruta=f); p = np.zeros(4000, np.float32)
-try:
-    import mlx_whisper
-    for t in TI["escenas"]:
-        a, b = t["f0"] / FPS, (t["f0"] + t["n"]) / FPS; r = mlx_whisper.transcribe(np.concatenate([p, m[int(a * 16000):int(b * 16000)], p]), path_or_hf_repo="mlx-community/whisper-large-v3-mlx", language=E.IDIOMA, condition_on_previous_text=False); print(f"{t['id']} {a:6.2f}  " + " ".join(s["text"].strip() for s in r["segments"]), flush=True)
-except ImportError: print("(sin mlx_whisper: no se transcribe)")
+for t in TI["escenas"]:
+    a, b = t["f0"] / FPS, (t["f0"] + t["n"]) / FPS; r = transcribe(np.concatenate([p, m[int(a * 16000):int(b * 16000)], p]), palabras=False); print(f"{t['id']} {a:6.2f}  " + " ".join(s["text"].strip() for s in r), flush=True)
 m8 = m[::2]; o = []
 for t in TI["escenas"]:
     for q in t["planos"]:

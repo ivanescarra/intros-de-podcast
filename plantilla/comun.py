@@ -1,5 +1,5 @@
 """Piezas comunes. No hay nada que tocar aquí."""
-import os, sys, json, shutil, subprocess
+import os, sys, json, shutil, subprocess, platform
 from fractions import Fraction
 import numpy as np, cv2
 
@@ -13,8 +13,10 @@ T = os.path.join(RAIZ, "trabajo")
 EP = E.EPISODIO if os.path.isabs(E.EPISODIO) else os.path.join(RAIZ, E.EPISODIO)
 FF = shutil.which("ffmpeg") or os.path.expanduser("~/.local/bin/ffmpeg")
 RECORTA = os.path.join(RAIZ, "herr", "recorta")
-# Procesos a la vez. NO subirlo a lo loco: con 8 procesos de imágenes 1080p un Mac de 16 GB se queda sin memoria, llena el disco de swap y se cuelga
-NP = int(os.environ.get("NP", "3"))
+CHIP_M = platform.machine() == "arm64" and os.environ.get("INTEL") != "1"        # INTEL=1 obliga a usar el camino de los Mac Intel, para probarlo
+# Procesos a la vez, según la memoria: 3 con 16 GB, 6 con 32. NO subirlo a lo loco: con 8 procesos de imágenes 1080p un Mac de 16 GB se queda sin memoria, llena el disco y se cuelga
+GB = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30
+NP = int(os.environ.get("NP", max(2, min(6, int(GB // 5), os.cpu_count() // 2))))
 JPG444 = [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, 0x111111]   # color a resolución completa: a media da dientes de sierra
 
 def carpeta(*p):
@@ -64,5 +66,30 @@ def hoja(imgs, ruta, col=4, ancho=480, textos=None):
     while len(F) % col: F.append(np.zeros_like(F[0]))
     os.makedirs(os.path.dirname(ruta), exist_ok=True); cv2.imwrite(ruta, np.vstack([np.hstack(F[i:i + col]) for i in range(0, len(F), col)]), [1, 88])
 def recorta(modo, entrada, salida):
+    """modo: persona | sujeto | caras. Con Apple Vision; si en este Mac no funciona, instalar.sh deja herr/usar_onnx y se usa la red de recorta_onnx.py"""
+    if modo != "caras" and (os.environ.get("RECORTE") == "onnx" or os.path.exists(RAIZ + "/herr/usar_onnx")):
+        import runpy; runpy.run_path(RAIZ + "/herr/recorta_onnx.py")["recorta"](entrada, salida); return
     if not os.path.exists(RECORTA): sys.exit("Falta herr/recorta: ejecuta ./instalar.sh (necesita macOS 14 o posterior)")
-    subprocess.run([RECORTA, modo, entrada, salida], check=True, stdout=subprocess.DEVNULL)
+    r = subprocess.run([RECORTA, modo, entrada, salida], capture_output=True, text=True)
+    if r.returncode and modo == "caras": open(salida, "w").write("{}"); print("  sin detector de caras: rellena a mano", salida, "(guia/09-mac-intel.md)", flush=True); return
+    if r.returncode: sys.exit(f"Apple Vision no funciona en este Mac ({r.stdout.strip() or r.stderr.strip()[-200:]}). Ejecuta ./instalar.sh otra vez: pone la alternativa")
+    if "AVISO" in r.stdout: print("  " + r.stdout.strip().splitlines()[-1], "→ declara el micro y el portátil en «fijos»", flush=True)
+
+# --- transcripción: mlx en los Mac con chip M, faster-whisper (procesador) en los Intel. Devuelven lo mismo
+_whisper = None
+def transcribe(x, palabras=True, largo=False):
+    """x = audio mono a 16 kHz → [{"start", "end", "text", "words": [{"start", "end", "word"}]}]. largo = episodio entero"""
+    global _whisper
+    if CHIP_M:
+        import mlx_whisper
+        return mlx_whisper.transcribe(x, path_or_hf_repo="mlx-community/whisper-large-v3-mlx", language=E.IDIOMA, word_timestamps=palabras, condition_on_previous_text=False)["segments"]
+    import types; sys.modules.setdefault("av", types.ModuleType("av"))      # trae otra copia de ffmpeg que choca con la de OpenCV. No hace falta: el audio ya va leído
+    from faster_whisper import WhisperModel, BatchedInferencePipeline
+    if _whisper is None: _whisper = WhisperModel(os.environ.get("WHISPER", "large-v3-turbo"), device="cpu", compute_type="int8", cpu_threads=max(4, os.cpu_count() // 2))
+    if largo: g, _ = BatchedInferencePipeline(_whisper).transcribe(x, language=E.IDIOMA, word_timestamps=True, batch_size=8)
+    else: g, _ = _whisper.transcribe(x, language=E.IDIOMA, word_timestamps=palabras, condition_on_previous_text=False)
+    S = []
+    for s in g:
+        S.append(dict(start=s.start, end=s.end, text=s.text, words=[dict(start=w.start, end=w.end, word=w.word) for w in s.words or []]))
+        if largo and len(S) % 40 == 0: print(f"  {s.end / 60:.0f} min transcritos", flush=True)
+    return S

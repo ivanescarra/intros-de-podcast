@@ -11,7 +11,8 @@ description: Hace la intro de un episodio de podcast con el estilo «Texto dentr
 
 1. Lee `PREFERENCIAS.md` si existe: manda sobre todo lo demás.
 2. Si es tu primera intro, **mira las referencias** (`referencias/LEEME.md`) y lee `guia/03-mascaras.md` y `guia/07-errores.md` enteras. Son las que evitan repetir el trabajo.
-3. Comprueba que el episodio sirve. **Cámara fija**, **pared con aire** a un lado de quien habla y **el archivo entero**. Si falla algo, dilo y propón el estilo anterior (`guia/08-hyperframes.md`, C). Vale el vídeo ya publicado, a 1080p.
+3. `uname -m`: si dice `x86_64`, es un Mac Intel. Lee `guia/09-mac-intel.md`: cambian los tiempos y hay que declarar a mano el micro y el portátil.
+4. Comprueba que el episodio sirve. **Cámara fija**, **pared con aire** a un lado de quien habla y **el archivo entero**. Si falla algo, dilo y propón el estilo anterior (`guia/08-hyperframes.md`, C). Vale el vídeo ya publicado, a 1080p.
 
 ## Pasos
 
@@ -28,7 +29,7 @@ description: Hace la intro de un episodio de podcast con el estilo «Texto dentr
 | 8 | `node motor/render.mjs video trabajo/mudo.mp4` → `… p7_mezcla.py trabajo/mudo.mp4 v1.mp4` | Rellenas `sonido.py` | 05 |
 | 9 | `… revisar/final.py v1.mp4` y `… revisar/tira.py` | La lista **entera** de la guía | 06 |
 
-Tiempos en un Mac M4 con 16 GB, medidos: fotogramas de tres frases, 30 s; paredes, 15 s por plano; máscaras, entre 0,5 y 1,6 s por fotograma; render, 1 min por cada 600 fotogramas. Lanza en segundo plano lo que pase de dos minutos y no lances dos pasos pesados a la vez.
+Tiempos en un Mac M4 con 16 GB, medidos (en un Intel, calcula entre dos y cuatro veces más): fotogramas de tres frases, 30 s; paredes, 15 s por plano; máscaras, entre 0,5 y 1,6 s por fotograma; render, 1 min por cada 600 fotogramas. Lanza en segundo plano lo que pase de dos minutos y no lances dos pasos pesados a la vez.
 
 ## Lo que no se negocia
 

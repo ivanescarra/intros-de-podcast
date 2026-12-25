@@ -6,7 +6,7 @@ Este repositorio te enseña a hacer intros de podcast como las de `referencias/`
 
 | Carpeta | Qué hay |
 | --- | --- |
-| `guia/` | 01 frases · 02 voz · **03 máscaras** · 04 escenas · 05 sonido · 06 revisión · **07 errores** · 08 HyperFrames |
+| `guia/` | 01 frases · 02 voz · **03 máscaras** · 04 escenas · 05 sonido · 06 revisión · **07 errores** · 08 HyperFrames · **09 Mac Intel** |
 | `plantilla/` | El código. No se trabaja aquí: `./nueva.sh nombre episodio.mp4` hace una copia en `intros/` |
 | `ejemplos/` | El código real de cada intro, para leer y copiar trozos |
 | `referencias/` | Las intros terminadas, con su desglose y el enlace a los vídeos |
@@ -20,6 +20,7 @@ Este repositorio te enseña a hacer intros de podcast como las de `referencias/`
 
 ## Cuidado con
 
-- La memoria: 3 procesos de imagen como mucho (`NP=3`) con 16 GB.
+- **Qué Mac es**: `uname -m`. Si dice `x86_64`, lee `guia/09-mac-intel.md` antes de instalar.
+- La memoria: el número de procesos se elige solo (3 con 16 GB). No lo subas.
 - El disco: 10-15 GB por intro. `trabajo/` se puede borrar al acabar; se rehace con los pasos 3-5.
 - No subas a ningún sitio el episodio, los vídeos ni `intros/`: están fuera de git a propósito.
